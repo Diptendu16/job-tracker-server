@@ -7,18 +7,21 @@ import {
 } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
-import { authRateLimiter } from "../middleware/rateLimiter.js";
+import {
+  loginRateLimiter,
+  registerRateLimiter,
+} from "../middleware/rateLimiter.js";
 import { registerSchema, loginSchema } from "../validators/authValidators.js";
 
 const router = Router();
 
 router.post(
   "/register",
-  authRateLimiter,
+  registerRateLimiter,
   validate(registerSchema),
   registerUser,
 );
-router.post("/login", authRateLimiter, validate(loginSchema), loginUser);
+router.post("/login", loginRateLimiter, validate(loginSchema), loginUser);
 router.post("/logout", logoutUser);
 router.get("/me", protect, getMe);
 

@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { User } from "../models/User.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { env } from "../config/env.js";
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -23,10 +24,7 @@ export const protect = asyncHandler(
       throw new ApiError(401, "Not authorized, no token provided");
     }
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret) throw new ApiError(500, "Server misconfiguration");
-
-    const decoded = jwt.verify(token, secret) as { id: string };
+    const decoded = jwt.verify(token, env.JWT_SECRET) as { id: string };
 
     const user = await User.findById(decoded.id).select("-password");
     if (!user) {

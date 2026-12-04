@@ -31,8 +31,16 @@ const platformEnum = z.enum([
 const statusEnum = z.enum(["APPLIED", "OA", "INTERVIEW", "OFFER", "REJECTED"]);
 
 const applicationShape = {
-  company: z.string().trim().min(1, "Company is required"),
-  role: z.string().trim().min(1, "Role is required"),
+  company: z
+    .string()
+    .trim()
+    .min(1, "Company is required")
+    .max(200, "Company must be at most 200 characters"),
+  role: z
+    .string()
+    .trim()
+    .min(1, "Role is required")
+    .max(200, "Role must be at most 200 characters"),
   platform: platformEnum,
   status: statusEnum,
   appliedDate: z.coerce.date({ message: "Valid applied date is required" }),
@@ -40,7 +48,11 @@ const applicationShape = {
   oaDate: optionalDate,
   interviewDate: optionalDate,
   followUpDate: optionalDate,
-  notes: z.string().trim().optional(),
+  notes: z
+    .string()
+    .trim()
+    .max(5000, "Notes must be at most 5000 characters")
+    .optional(),
   resumeVersion: optionalObjectId,
 };
 

@@ -1,4 +1,8 @@
-import { Application, IApplication } from "../models/Application.js";
+import {
+  Application,
+  type IApplication,
+  type ApplicationStatus,
+} from "../models/Application.js";
 import { ApiError } from "../utils/ApiError.js";
 import type { UpdateQuery } from "mongoose";
 import { ResumeVersion } from "../models/ResumeVersion.js";
@@ -14,7 +18,7 @@ interface ListParams {
   order: "asc" | "desc";
 }
 
-const ACTIVE_STATUSES = ["APPLIED", "OA", "INTERVIEW"];
+const ACTIVE_STATUSES: ApplicationStatus[] = ["APPLIED", "OA", "INTERVIEW"];
 const STALE_DAYS = 7;
 const DEADLINE_WARNING_DAYS = 3;
 
@@ -41,6 +45,11 @@ export async function listAllApplicationsForBoard(workspaceId: string) {
   return Application.find({ workspace: workspaceId }).sort({ createdAt: -1 });
 }
 
+// Treat the search box as plain text, not as a regular expression
+function escapeRegex(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function listApplications(params: ListParams) {
   const { workspaceId, page, limit, status, platform, company, sortBy, order } =
     params;
@@ -48,7 +57,7 @@ export async function listApplications(params: ListParams) {
   const filter: Record<string, unknown> = { workspace: workspaceId };
   if (status) filter.status = status;
   if (platform) filter.platform = platform;
-  if (company) filter.company = { $regex: company, $options: "i" }; // case-insensitive partial match
+  if (company) filter.company = { $regex: escapeRegex(company), $options: "i" };
 
   const skip = (page - 1) * limit;
   const sortOrder = order === "asc" ? 1 : -1;

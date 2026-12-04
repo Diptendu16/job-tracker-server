@@ -8,8 +8,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import type { AuthRequest } from "../middleware/authMiddleware.js";
-
-const isProduction = process.env.NODE_ENV === "production";
+import { isProduction } from "../config/env.js";
 
 // Used for BOTH setting and clearing the cookie. A cookie set with secure/sameSite=none
 // is only removed by a clear that uses the same attributes.
@@ -141,16 +140,14 @@ export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
     ? { id: workspaceDoc._id, name: workspaceDoc.name }
     : null;
 
-  res
-    .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        {
-          user: { id: user._id, name: user.name, email: user.email },
-          workspace,
-        },
-        "Current user fetched",
-      ),
-    );
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        user: { id: user._id, name: user.name, email: user.email },
+        workspace,
+      },
+      "Current user fetched",
+    ),
+  );
 });

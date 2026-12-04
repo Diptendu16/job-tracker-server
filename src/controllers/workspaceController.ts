@@ -4,6 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import type { AuthRequest } from "../middleware/authMiddleware.js";
 import type { WorkspaceRequest } from "../middleware/workspaceAuth.js";
+import { env } from "../config/env.js";
 
 export const listWorkspacesHandler = asyncHandler(
   async (req: AuthRequest, res: Response) => {
@@ -21,7 +22,7 @@ export const createInviteHandler = asyncHandler(
       req.userId!,
       req.membershipRole,
     );
-    const link = `${process.env.CLIENT_URL}/invite/${invite.token}`;
+    const link = `${env.CLIENT_URL}/invite/${invite.token}`;
     res
       .status(201)
       .json(

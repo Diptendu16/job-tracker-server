@@ -1,3 +1,4 @@
+import { env } from "../config/env.js";
 import { Server as HttpServer } from "http";
 import { Server as SocketIOServer, Socket } from "socket.io";
 import jwt from "jsonwebtoken";
@@ -15,13 +16,11 @@ type Ack = (response: { success: boolean; message?: string }) => void;
 export function initSocket(httpServer: HttpServer) {
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL,
+      origin: env.CLIENT_URL,
       credentials: true,
     },
   });
 
-  // Socket.io middleware — runs once per connection attempt, before "connection" fires.
-  // Mirrors what the `protect` Express middleware does for HTTP requests.
   io.use(async (socket: AuthenticatedSocket, next) => {
     try {
       const token = socket.handshake.auth?.token;
@@ -29,12 +28,7 @@ export function initSocket(httpServer: HttpServer) {
         return next(new Error("Authentication required"));
       }
 
-      const secret = process.env.JWT_SECRET;
-      if (!secret) {
-        return next(new Error("Server misconfiguration"));
-      }
-
-      const decoded = jwt.verify(token, secret) as { id: string };
+      const decoded = jwt.verify(token, env.JWT_SECRET) as { id: string };
       const user = await User.findById(decoded.id).select("-password");
       if (!user) {
         return next(new Error("User not found"));
